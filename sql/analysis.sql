@@ -311,3 +311,48 @@ SELECT
 FROM ghsa_vs_nvd_severity
 GROUP BY "group"
 ORDER BY "group";
+
+
+-- ============================================================================
+-- Step 9: other product data at KEV entry
+-- ============================================================================
+-- Added on 31 December, after the first results were published.
+-- Since 17 June 2026 the NVD also shows the "affected" list written by the CNA. It is not
+-- in CPE form. The history gives the time it was added, not what it contained.
+-- CVEs published earlier got the field in one bulk update (first events on 16 June, UTC),
+-- so for them the time says when the NVD added the field, not when the CNA wrote the list.
+
+CREATE OR REPLACE TABLE first_affected AS
+SELECT cve, min(created) AS first_time
+FROM events
+WHERE action = 'Added' AND type = 'Affected'
+GROUP BY cve;
+
+CREATE OR REPLACE TABLE at_kev_sources AS
+SELECT
+    k.cve,
+    k."group",
+    p.published >= TIMESTAMP '2026-06-17' AS published_with_field,
+    k.had_products AS had_cpe,
+    coalesce(a.first_time < k.kev_time, false)::INT AS had_affected,
+    coalesce(g.first_reviewed_at < k.kev_time, false)::INT AS had_ghsa
+FROM at_kev k
+JOIN published p ON p.cve = k.cve
+LEFT JOIN first_affected a ON a.cve = k.cve
+LEFT JOIN ghsa_first g ON g.cve = k.cve
+WHERE k.kev_time IS NOT NULL;
+
+-- Random sample: was a reviewed GitHub advisory there before the first NVD CPE configuration?
+-- CVEs still without a CPE configuration at download count as "GitHub first".
+CREATE OR REPLACE VIEW ghsa_vs_products AS
+SELECT
+    s.cve,
+    s.period,
+    g.first_reviewed_at IS NOT NULL AS has_ghsa,
+    fa.first_time IS NULL AS no_cpe_at_download,
+    g.first_reviewed_at IS NOT NULL
+        AND (fa.first_time IS NULL OR g.first_reviewed_at < fa.first_time) AS ghsa_first
+FROM study s
+LEFT JOIN ghsa_first g ON g.cve = s.cve
+LEFT JOIN first_any fa ON fa.cve = s.cve AND fa.field = 'products'
+WHERE s."group" = 'never_kev';

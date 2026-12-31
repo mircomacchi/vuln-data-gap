@@ -173,6 +173,29 @@ def kev_summary(ak: pd.DataFrame) -> pd.DataFrame:
     return out.reset_index()
 
 
+def at_kev_sources(
+    ak: pd.DataFrame, ev: pd.DataFrame, published: pd.DataFrame, ghsa: pd.DataFrame
+) -> pd.DataFrame:
+    """Which product data existed at KEV entry: NVD CPE, CNA "affected" list, GitHub advisory."""
+    pub = published.set_index("cve")["published"]
+    affected = ev[(ev["action"] == "Added") & (ev["type"] == "Affected")]
+    affected = affected.groupby("cve")["created"].min()
+    reviewed = pd.to_datetime(ghsa["reviewed_at"], utc=True).dt.tz_localize(None)
+    reviewed = reviewed.groupby(ghsa["cve"]).min()
+    d = ak[ak["kev_time"].notna()]
+    return pd.DataFrame(
+        {
+            "cve": d["cve"],
+            "group": d["group"],
+            "published_with_field": d["cve"].map(pub) >= pd.Timestamp("2026-06-17"),
+            "had_cpe": d["had_products"].astype(int),
+            # A missing time compares as False, so "never added" counts as absent.
+            "had_affected": (d["cve"].map(affected) < d["kev_time"]).astype(int),
+            "had_ghsa": (d["cve"].map(reviewed) < d["kev_time"]).astype(int),
+        }
+    )
+
+
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     if n == 0:
         return (np.nan, np.nan)

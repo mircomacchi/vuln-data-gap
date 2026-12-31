@@ -11,6 +11,7 @@ import pandas as pd
 import pytest
 
 from vuln_gap import reference as ref
+from vuln_gap.download import cve_list
 
 pytestmark = pytest.mark.skipif(
     not Path("data/raw/nvd_history").exists(), reason="data not downloaded"
@@ -29,10 +30,14 @@ def py(con):
     study = pd.read_csv("data/study_cves.csv")
     ev = ref.events()
     fetched = ref.fetched_times()
-    published = con.sql("SELECT * FROM published").df()
+    published = cve_list()[["cve", "published"]]
+    published["published"] = pd.to_datetime(published["published"])
+    at_kev = ref.at_kev(study[study["cve"].isin(fetched["cve"])], ev)
+    ghsa = pd.read_parquet("data/raw/ghsa.parquet")
     return {
         "times": ref.times(study, published, ev, fetched),
-        "at_kev": ref.at_kev(study[study["cve"].isin(fetched["cve"])], ev),
+        "at_kev": at_kev,
+        "sources": ref.at_kev_sources(at_kev, ev, published, ghsa),
     }
 
 
@@ -59,6 +64,12 @@ def test_at_kev(con, py):
     x = a["nist_products_hours"].to_numpy(dtype=float)
     y = b["nist_products_hours"].to_numpy(dtype=float)
     assert np.allclose(x, y, atol=1e-9, equal_nan=True)
+
+
+def test_at_kev_sources(con, py):
+    a = con.sql("SELECT * FROM at_kev_sources").df().sort_values("cve").reset_index(drop=True)
+    b = py["sources"].sort_values("cve").reset_index(drop=True)
+    pd.testing.assert_frame_equal(a, b, check_dtype=False)
 
 
 def test_every_kev_cve_has_a_kev_event_near_catalog_date(con):

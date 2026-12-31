@@ -1,7 +1,7 @@
 """Kaplan-Meier curves for the time until a field first appears.
 
 Input: a table with columns cve, group, field, days, observed (one row per CVE and field).
-In the full analysis this table comes from Mirco's SQL (table `times`);
+In the full analysis this table comes from the SQL (table `times`);
 reference.times() builds the same table in Python for the tests.
 """
 

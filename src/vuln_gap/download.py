@@ -49,17 +49,23 @@ def get_json(url: str, params: dict | None = None, nvd: bool = False, tries: int
     headers = {}
     if nvd and os.environ.get("NVD_API_KEY"):
         headers["apiKey"] = os.environ["NVD_API_KEY"]
+    status = None
     for attempt in range(tries):
         try:
             r = SESSION.get(url, params=params, headers=headers, timeout=60)
-            if r.status_code == 200:
+            status = r.status_code
+            if status == 200:
                 return r.json()
-            if r.status_code == 404:
+            if status == 404 and not nvd:
                 return {}
+            # The NVD answers 200 for a CVE without changes, so a 404 there is an error.
+            # Saving it would make the CVE look as if it had never been enriched.
+            if status == 404:
+                break
         except requests.RequestException:
             pass
         time.sleep(10 * (attempt + 1))
-    raise RuntimeError(f"failed after {tries} tries: {url} {params}")
+    raise RuntimeError(f"failed (last HTTP status {status}): {url} {params}")
 
 
 def save(path: Path, obj: dict) -> None:
@@ -189,6 +195,8 @@ def history() -> None:
         if out.exists():
             continue
         data = get_json(NVD_HISTORY, {"cveId": cve}, nvd=True)
+        if "cveChanges" not in data:
+            raise RuntimeError(f"no change history in the NVD answer for {cve}")
         data["fetched_at"] = datetime.now(UTC).isoformat()
         save(out, data)
         if i % 50 == 0:

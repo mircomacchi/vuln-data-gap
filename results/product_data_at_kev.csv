@@ -1,0 +1,5 @@
+group,published_with_field,n,cpe,affected_only,neither,no_cpe_but_ghsa
+kev_after,False,42,16,6,20,1
+kev_after,True,160,43,117,0,2
+kev_before,False,41,13,0,28,1
+kev_mixed,False,18,16,0,2,2

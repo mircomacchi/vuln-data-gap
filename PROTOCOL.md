@@ -104,3 +104,14 @@ The protocol above was written on 16 December 2026, while the data were download
 8. **"Products" is renamed "NVD CPE configuration"**, since only NIST adds it and CNA product data are not measured.
 9. **GitHub Advisory and EUVD** are downloaded but not yet analysed.
 10. **The check of 30 CVEs** was done on 18 December against the NVD website only, not the EUVD page or the GitHub advisory, since those sources are not analysed. 26 CVEs were drawn at random within the groups and 4 were chosen as unusual cases. All 30 matched.
+
+On 31 December further AI-assisted reviews, after the first results were online, led to these changes. They were made after seeing the results.
+
+11. **The summary said "no product list" where it meant "no CPE configuration".** The NVD also shows the CNA "affected" list since 17 June. 123 of the 143 KEV CVEs without a CPE configuration at KEV entry already had it. The text is corrected and a new table shows both kinds of data.
+12. **The slowdown is described as gradual.** The text compared everything before 15 April with everything after. The two months around the date and the later months are now shown separately, and the "before" group is also cut at 15 April, because NIST moved its older backlog to "Not Scheduled". **January is now reported.** The text gave the monthly shares from February to April as the period before the policy and did not mention that January was much higher.
+13. **The GitHub Advisory data are now analysed**, against the first CPE configuration. Point 9 now applies only to EUVD.
+14. **The SQL is also tested on a small made-up dataset**, because the tests on real data are skipped where the data are not downloaded. The list of studied CVEs is now in `results/`.
+15. **143 CVEs without a CPE configuration at KEV entry included 52 published on the KEV date or later.** The main figure is now 91 of the 148 published before their KEV date.
+16. **The one business day target is counted from two dates**, the NVD event and CISA's catalog date.
+17. **A 404 answer from the NVD is now an error.** Before, it would have been saved as a CVE without any history. No file in this study was affected.
+18. **The calculations in `report.py` now have tests.** The changes to the code on this date, including step 9 of the SQL, were written with an AI coding assistant.
