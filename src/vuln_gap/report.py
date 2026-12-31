@@ -74,8 +74,13 @@ def cpe_by_publication(at_kev: pd.DataFrame, published: pd.DataFrame) -> pd.Data
     """
     d = at_kev[at_kev["kev_time"].notna()].merge(published, on="cve")
     d["published_before_kev_date"] = d["published"].dt.normalize() < pd.to_datetime(d["kev_added"])
-    out = d.groupby(["group", "published_before_kev_date"])["had_products"].agg(["size", "sum"])
-    out = out.astype(int).reset_index().rename(columns={"size": "n", "sum": "with_cpe"})
+    d["only_affected_list"] = (d["had_products"] == 0) & (d["had_affected"] == 1)
+    out = d.groupby(["group", "published_before_kev_date"]).agg(
+        n=("cve", "size"),
+        with_cpe=("had_products", "sum"),
+        only_affected_list=("only_affected_list", "sum"),
+    )
+    out = out.astype(int).reset_index()
     return out.assign(without_cpe=out["n"] - out["with_cpe"])
 
 
@@ -200,6 +205,8 @@ def never_kev_by_month(times: pd.DataFrame, published: pd.DataFrame) -> pd.DataF
                 "max_follow_up_days": follow_up,
                 "without_day7": tab.loc[7, "without"],
                 "without_day30": tab.loc[30, "without"] if follow_up >= 30 else np.nan,
+                "day30_lo": tab.loc[30, "lo"] if follow_up >= 30 else np.nan,
+                "day30_hi": tab.loc[30, "hi"] if follow_up >= 30 else np.nan,
             }
         )
     return pd.DataFrame(rows)
@@ -262,10 +269,10 @@ def main() -> None:
     times.loc[is_control, "group"] = "never_kev_" + times.loc[is_control, "period"]
 
     at_kev = con.sql(
-        """SELECT a.*, s.kev_added,
+        """SELECT a.*, s.kev_added, src.had_affected,
                   CASE WHEN a.kev_time IS NOT NULL THEN
                        coalesce(v3.first_v3 < a.kev_time, false)::INT END AS had_severity_v3
-           FROM at_kev a JOIN study s USING (cve)
+           FROM at_kev a JOIN study s USING (cve) LEFT JOIN at_kev_sources src USING (cve)
            LEFT JOIN (SELECT cve, min(created) AS first_v3 FROM events
                       WHERE action = 'Added' AND type IN ('CVSS V3', 'CVSS V3.1')
                       GROUP BY cve) v3 USING (cve)"""

@@ -17,6 +17,7 @@ def at_kev():
             "kev_added": pd.to_datetime(["2026-06-05", "2026-06-04", "2026-06-05", "2026-06-05"]),
             "kev_time": pd.Timestamp("2026-06-05T12:00"),
             "had_products": [0, 0, 0, 1],
+            "had_affected": [1, 1, 0, 1],
             # 2 hours; Monday (1 business day, 72 h); Tuesday (2 business days, 96 h).
             "nist_products_hours": [2.0, 72.0, 96.0, -5.0],
         }
@@ -50,8 +51,8 @@ def test_blind_window_and_publication_split(at_kev, published):
     assert w["c"] == 10
     assert "d" not in w
     s = report.cpe_by_publication(at_kev, published).set_index("published_before_kev_date")
-    assert s.loc[False, ["n", "without_cpe"]].tolist() == [1, 1]
-    assert s.loc[True, ["n", "without_cpe"]].tolist() == [3, 2]
+    assert s.loc[False, ["n", "without_cpe", "only_affected_list"]].tolist() == [1, 1, 1]
+    assert s.loc[True, ["n", "without_cpe", "only_affected_list"]].tolist() == [3, 2, 1]
 
 
 def test_epss_before_kev():

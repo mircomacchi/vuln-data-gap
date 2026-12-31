@@ -6,11 +6,17 @@ Every year tens of thousands of security flaws are found in software. Each one g
 
 There are now too many flaws for the NVD to handle them all. Since April 2026 it gives priority to flaws that attackers are already known to use, and to software used by the US government or considered critical. The others wait, often for months.
 
+For example, CVE-2026-142119 was published on 7 December 2026. It was listed as used by attackers on 15 December at 20:00, and the standard product list was added at 20:50. For eight days, a tool that reads only that list could miss it.
+
 This project measures how long flaws stay without these data, using public records for every flaw in the study. The main findings so far:
 
 - Once a flaw is known to be used by attackers, the NVD usually adds the product list within a few hours.
 - Before that point, most of these flaws did not have the standard list. Of the 148 flaws published before the day they were officially listed as used by attackers, 91 (61%) did not have it yet. For 81 of these 91 the NVD already showed a product list written by the vendor or by the organisation that registered the flaw, but not in the standard format, so not every tool can use it.
 - For flaws that attackers are not known to use, waits got longer during 2026. A month after publication, 31% of those published in the month before the change had no standard list, against 46% in the month after it and 70% from August to mid November. The number of new flaws also grew, so the change of rules may not be the only reason.
+
+![Line chart by month of publication: the share of flaws without the standard list after 30 days goes from 30% in April to 80% in November](images/wait_by_month.png)
+
+*Figure 1: Share of flaws still without the standard product list 30 days after publication. Random sample of flaws that attackers are not known to use, 72 to 288 per month, Kaplan-Meier estimates. January was already high, and the number of new flaws grew during the year, so the figure does not show that the new rules caused the delay.*
 
 The details, the numbers and their limits are below.
 
@@ -119,7 +125,7 @@ uv run python -m vuln_gap.report
 uv run pytest -q
 ```
 
-The downloads are cached in `data/raw/`, which is not part of the repository. The analysis is written in SQL (DuckDB) in `sql/analysis.sql`. `src/vuln_gap/reference.py` recomputes the main tables independently in pandas, and `tests/test_sql.py` checks that the two agree on the downloaded data. `tests/test_sql_synthetic.py` runs the same SQL on a small made-up dataset, so it is also tested without the download, and `tests/test_report.py` checks the calculations in `vuln_gap.report`. The tests on the real data also check two rules: every KEV CVE has a KEV event in its NVD history, and that event falls within a week of CISA's catalog date. `vuln_gap.report` writes all tables and the figure to `results/`. The CVEs studied are listed in `results/study_cves.csv`. A new download gives a different random sample, because the sample depends on the CVEs listed that day.
+The downloads are cached in `data/raw/`, which is not part of the repository. The analysis is written in SQL (DuckDB) in `sql/analysis.sql`. `src/vuln_gap/reference.py` recomputes the main tables independently in pandas, and `tests/test_sql.py` checks that the two agree on the downloaded data. `tests/test_sql_synthetic.py` runs the same SQL on a small made-up dataset, so it is also tested without the download, and `tests/test_report.py` checks the calculations in `vuln_gap.report`. The tests on the real data also check two rules: every KEV CVE has a KEV event in its NVD history, and that event falls within a week of CISA's catalog date. `vuln_gap.report` writes all tables and the figure to `results/`, and `images/make_images.py` draws Figure 1 from those tables. The CVEs studied are listed in `results/study_cves.csv`. A new download gives a different random sample, because the sample depends on the CVEs listed that day.
 
 ## How the NVD history is read
 

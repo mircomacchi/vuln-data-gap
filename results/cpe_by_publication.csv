@@ -1,6 +1,6 @@
-group,published_before_kev_date,n,with_cpe,without_cpe
-kev_after,False,54,2,52
-kev_after,True,148,57,91
-kev_before,False,16,3,13
-kev_before,True,25,10,15
-kev_mixed,True,18,16,2
+group,published_before_kev_date,n,with_cpe,only_affected_list,without_cpe
+kev_after,False,54,2,42,52
+kev_after,True,148,57,81,91
+kev_before,False,16,3,0,13
+kev_before,True,25,10,0,15
+kev_mixed,True,18,16,0,2
