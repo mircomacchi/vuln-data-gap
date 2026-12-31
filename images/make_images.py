@@ -40,23 +40,17 @@ def main():
     # Months are drawn at their middle, so 15 April falls on the April point.
     ax.axvline(3, color="black", lw=1, ls=(0, (4, 3)))
     ax.text(3.1, 95, "15 April: the NVD starts\nto set priorities", va="center")
-    ax.annotate(
-        f"{share.iloc[3]:.0f}%",
-        (3, share.iloc[3]),
-        xytext=(8, -14),
-        textcoords="offset points",
-        color=NAVY,
-        weight="bold",
-    )
-    ax.annotate(
-        f"{share.iloc[-1]:.0f}%",
-        (len(d) - 1, share.iloc[-1]),
-        xytext=(0, 17),
-        textcoords="offset points",
-        ha="center",
-        color=NAVY,
-        weight="bold",
-    )
+    # January is labelled too: the wait was already long before the new rules.
+    for month, offset in [(0, (0, 11)), (3, (17, -14)), (len(d) - 1, (0, 11))]:
+        ax.annotate(
+            f"{share.iloc[month]:.0f}%",
+            (month, share.iloc[month]),
+            xytext=offset,
+            textcoords="offset points",
+            ha="center",
+            color=NAVY,
+            weight="bold",
+        )
     ax.text(5.1, 24, "shaded: 95% interval", color=GREY)
     ax.set(
         ylim=(0, 100),

@@ -14,7 +14,7 @@ This project measures how long flaws stay without these data, using public recor
 - Before that point, most of these flaws did not have the standard list. Of the 148 flaws published before the day they were officially listed as used by attackers, 91 (61%) did not have it yet. For 81 of these 91 the NVD already showed a product list written by the vendor or by the organisation that registered the flaw, but not in the standard format, so not every tool can use it.
 - For flaws that attackers are not known to use, waits got longer during 2026. A month after publication, 31% of those published in the month before the change had no standard list, against 46% in the month after it and 70% from August to mid November. The number of new flaws also grew, so the change of rules may not be the only reason.
 
-![Line chart by month of publication: the share of flaws without the standard list after 30 days goes from 30% in April to 80% in November](images/wait_by_month.png)
+![Line chart by month of publication: the share of flaws without the standard list after 30 days is 50% in January, 30% in April and 80% in November](images/wait_by_month.png)
 
 *Figure 1: Share of flaws still without the standard product list 30 days after publication. Random sample of flaws that attackers are not known to use, 72 to 288 per month, Kaplan-Meier estimates. January was already high, and the number of new flaws grew during the year, so the figure does not show that the new rules caused the delay.*
 
